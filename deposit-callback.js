@@ -1,52 +1,58 @@
+import crypto from 'crypto';
+import { initializeApp, getApps } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+
+// Initialize Firebase Admin SDK if not already initialized
+if (!getApps().length) {
+  initializeApp({
+    projectId: "rewards-hub-f185a"
+  });
+}
+
+const db = getFirestore();
+
 export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).send('Method not allowed');
+  }
+
   try {
-    const { user_id, amount, secure_key, status } = req.query;
+    const { merchant_id, order_id, flow_id, amount, payment_status, timestamp, signature, note } = req.body;
+    const secure_key = "g0a8Hj9MrSt8OnsufhyXQgTR1jzV5avH";
 
-    const PAYSMM_SECURE_KEY = "g0a8Hj9MrSt8OnsufhyXQgTR1jzV5avH";
-    const FIREBASE_API_KEY = "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o";
-    const PROJECT_ID = "rewards-hub-f185a";
+    // Callback Signature String format: merchant_id|order_id|flow_id|amount|payment_status|timestamp
+    const signatureString = `${merchant_id}|${order_id}|${flow_id}|${amount}|${payment_status}|${timestamp}`;
+    const expectedSignature = crypto.createHmac('sha256', secure_key).update(signatureString).digest('hex');
 
-    if (secure_key !== PAYSMM_SECURE_KEY) {
-      return res.status(403).send('Unauthorized: Invalid Secure Key');
+    // Verify Signature using timing-safe comparison
+    const sigBuffer = Buffer.from(signature || '', 'utf8');
+    const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+
+    if (sigBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(sigBuffer, expectedBuffer)) {
+      return res.status(403).send("Invalid signature");
     }
 
-    if (!user_id || !amount) {
-      return res.status(400).send('Missing parameters');
+    if (payment_status === "paid") {
+      // Find user or transaction in Firestore and update activation status
+      // You can map orders or query users collection where pending order matches
+      const usersRef = db.collection('users');
+      const snapshot = await usersRef.where('pendingOrderId', '==', order_id).get();
+
+      if (!snapshot.empty) {
+        const userDoc = snapshot.docs[0];
+        await userDoc.ref.update({
+          isActivated: true,
+          balance: db.FieldValue ? db.FieldValue.increment(250) : 250, // bonus or credit if needed
+          updatedAt: Date.now()
+        });
+      }
     }
 
-    const depositAmount = parseFloat(amount);
-    const baseUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+    return res.status(200).send("success");
 
-    const userRes = await fetch(`${baseUrl}/users/${user_id}?key=${FIREBASE_API_KEY}`);
-    
-    if (!userRes.ok) {
-      const errText = await userRes.text();
-      return res.status(404).send(`User not found in database: ${errText}`);
-    }
-
-    const userData = await userRes.json();
-    const currentBalance = parseFloat(userData.fields?.balance?.doubleValue || userData.fields?.balance?.integerValue || 0);
-    const newBalance = currentBalance + depositAmount;
-
-    const updateRes = await fetch(`${baseUrl}/users/${user_id}?updateMask.fieldPaths=isActivated&updateMask.fieldPaths=balance&key=${FIREBASE_API_KEY}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fields: {
-          isActivated: { booleanValue: true },
-          balance: { doubleValue: newBalance }
-        }
-      })
-    });
-
-    if (!updateRes.ok) {
-      return res.status(500).send('Failed to update user in database');
-    }
-
-    return res.status(200).send('Deposit Callback Processed Successfully');
-
-  } catch (error) {
-    console.error("Deposit Callback Error:", error);
-    return res.status(500).send('Internal Server Error: ' + error.message);
+  } catch (err) {
+    console.error("Callback Error:", err);
+    return res.status(500).send("Internal Server Error");
   }
 }
+  
