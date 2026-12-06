@@ -1,39 +1,65 @@
+import crypto from 'crypto';
+
 export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ status: 'error', message: 'Method not allowed' });
+  }
+
   try {
-    const { user_id, amount = "100" } = req.query;
-    
-    if (!user_id) {
-      res.setHeader('Content-Type', 'application/json');
-      return res.status(400).json({ error: 'Missing user_id' });
+    const { amount, payer_email, user_id } = req.body;
+
+    // PaySMM requires whole number amounts (e.g. 100, 250, 500)
+    const parsedAmount = parseInt(amount, 10);
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({ status: 'error', message: 'Invalid amount. Whole numbers only.' });
     }
 
-    const PAYSMM_MERCHANT_ID = "35045";
-    const PAYSMM_SECURE_KEY = "g0a8Hj9MrSt8OnsufhyXQgTR1jzV5avH";
-    const orderId = `DEPOSIT_${user_id}_${Date.now()}`;
-    
+    const merchant_id = "35045";
+    const secure_key = "g0a8Hj9MrSt8OnsufhyXQgTR1jzV5avH";
+    const order_id = "RH_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const timestamp = Math.floor(Date.now() / 1000);
+
+    const domain = "https://indotask.site";
+    const return_url = `${domain}/dashboard.html`;
+    const callback_url = `${domain}/api/deposit-callback`;
+
+    // Signature String format: merchant_id|amount|order_id|payer_email|timestamp
+    const signatureString = `${merchant_id}|${parsedAmount}|${order_id}|${payer_email}|${timestamp}`;
+    const signature = crypto.createHmac('sha256', secure_key).update(signatureString).digest('hex');
+
     const payload = {
-      merchant_id: PAYSMM_MERCHANT_ID,
-      secure_key: PAYSMM_SECURE_KEY,
-      amount: amount,
-      order_id: orderId,
-      user_id: user_id,
-      redirect_url: `https://indotask.site/payment-success?user_id=${user_id}`,
-      callback_url: `https://indotask.site/api/deposit-callback`
+      merchant_id,
+      amount: parsedAmount,
+      order_id,
+      payer_email,
+      return_url,
+      callback_url,
+      timestamp,
+      signature
     };
 
-    const response = await fetch("https://paysmm.com/api/v1/pay", {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await fetch("https://app.paysmm.io/api/transaction", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
 
     const data = await response.json();
-    res.setHeader('Content-Type', 'application/json');
-    return res.status(200).json(data);
 
-  } catch (error) {
-    console.error("Deposit Error:", error);
-    res.setHeader('Content-Type', 'application/json');
-    return res.status(500).json({ error: error.message });
+    if (data.status === "success") {
+      return res.status(200).json({
+        status: "success",
+        payment_url: data.payment_url,
+        flow_id: data.flow_id,
+        order_id: order_id
+      });
+    } else {
+      return res.status(400).json({ status: "error", message: data.message || "Failed to create PaySMM transaction" });
+    }
+
+  } catch (err) {
+    console.error("Deposit Error:", err);
+    return res.status(500).json({ status: 'error', message: err.message });
   }
-}
+      }
+  
