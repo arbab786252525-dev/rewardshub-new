@@ -38,26 +38,24 @@ export default async function handler(req, res) {
       signature
     };
 
-    console.log("Sending payload to PaySMM:", payload);
+    // Using AbortController to handle timeout gracefully
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 seconds timeout
 
     const response = await fetch("https://app.paysmm.io/api/transaction", {
       method: "POST",
       headers: { 
         "Content-Type": "application/json",
-        "Accept": "application/json"
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
 
-    const responseText = await response.text();
-    console.log("PaySMM Raw Response:", responseText);
+    clearTimeout(timeoutId);
 
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch (e) {
-      return res.status(500).json({ status: 'error', error: "Invalid JSON from PaySMM", raw: responseText });
-    }
+    const data = await response.json();
 
     if (data.status === "success") {
       return res.status(200).json({
@@ -72,7 +70,7 @@ export default async function handler(req, res) {
 
   } catch (err) {
     console.error("Fetch Failed Detail:", err);
-    return res.status(500).json({ status: 'error', error: "Fetch failed: " + err.message });
+    return res.status(500).json({ status: 'error', error: "PaySMM Connection Failed: " + err.message });
   }
-}
-  
+      }
+        
