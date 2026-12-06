@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="1ba976c5e358faf711da3ba22742496217f2c0ca" content="1ba976c5e358faf711da3ba22742496217f2c0ca" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewards Hub — Complete Tasks. Earn Rewards in Pakistan</title>
+  <meta name="description" content="Complete simple tasks, play partner offers, and earn real cash rewards directly via JazzCash and Easypaisa in Pakistan.">
+  <style>
+    /* Light Theme Variables */
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+
+    /* Dark Theme Variables */
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    
+    /* Navbar */
+    header { position: fixed; top: 0; left: 0; width: 100%; background: var(--bg-main); opacity: 0.95; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 1000; }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    .nav-right-group { display: flex; align-items: center; gap: 1rem; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; }
+    .nav-links a { color: var(--text-muted); font-size: 0.925rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text-main); }
+    
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.625rem 1.25rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.925rem; cursor: pointer; transition: all 0.2s; border: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: var(--bg-card-hover); }
+
+    /* Prominent Theme Toggle Button */
+    .theme-toggle { background: var(--bg-card); border: 2px solid var(--border); color: var(--text-main); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: transform 0.2s, border-color 0.2s; }
+    .theme-toggle:hover { transform: scale(1.08); border-color: var(--primary); }
+
+    /* Hero Section */
+    .hero { padding: 9rem 1.5rem 5rem; text-align: center; max-width: 900px; margin: 0 auto; }
+    .badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); padding: 0.35rem 0.85rem; border-radius: 2rem; font-size: 0.85rem; color: var(--accent); margin-bottom: 1.5rem; font-weight: 500; }
+    .hero h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 1.25rem; line-height: 1.15; }
+    .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--text-muted); max-width: 650px; margin: 0 auto 2.5rem; }
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 2rem auto 5rem; padding: 0 1.5rem; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; text-align: center; }
+    .stat-card h3 { font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.25rem; }
+    .stat-card p { color: var(--text-muted); font-size: 0.875rem; }
+
+    /* Features / Sections */
+    .section { max-width: 1200px; margin: 0 auto 6rem; padding: 0 1.5rem; }
+    .section-title { text-align: center; margin-bottom: 3rem; }
+    .section-title h2 { font-size: 2rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .section-title p { color: var(--text-muted); font-size: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; transition: transform 0.2s, border-color 0.2s; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.4); }
+    .card-icon { width: 48px; height: 48px; border-radius: 0.75rem; background: rgba(37, 99, 235, 0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.25rem; font-weight: bold; }
+    .card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .card p { color: var(--text-muted); font-size: 0.925rem; }
+
+    /* FAQ Accordion */
+    .faq-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+    .faq-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden; }
+    .faq-question { width: 100%; text-align: left; background: none; border: none; color: var(--text-main); padding: 1.25rem; font-size: 1rem; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-answer { padding: 0 1.25rem 1.25rem; color: var(--text-muted); font-size: 0.925rem; display: none; }
+    .faq-item.active .faq-answer { display: block; }
+
+    /* Footer */
+    footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 4rem 1.5rem 2rem; margin-top: 4rem; }
+    .footer-grid { max-width: 1200px; margin: 0 auto 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.5rem; }
+    .footer-col h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main); }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .footer-col ul a { color: var(--text-muted); font-size: 0.875rem; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--accent); }
+    .footer-bottom { max-width: 1200px; margin: 0 auto; padding-top: 2rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; color: var(--text-muted); font-size: 0.875rem; }
+
+    @media(max-width: 768px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Rewards Hub</a>
+      <div class="nav-right-group">
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
+          <a href="login.html" class="btn btn-outline" style="padding: 0.4rem 1rem;">Login</a>
+          <a href="register.html" class="btn btn-primary" style="padding: 0.4rem 1rem;">Get Started</a>
+        </div>
+        <!-- Wazih (Prominent) Theme Toggle Button -->
+        <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="badge">🇵🇰 Built Exclusively for Pakistan</div>
+      <h1>Complete Tasks. Earn Real Rewards in <span>PKR</span></h1>
+      <p>Discover high-paying tasks, complete partner offers from Offerwall.GG, and cash out your daily earnings directly to your JazzCash or Easypaisa mobile wallet.</p>
+      <div class="hero-buttons">
+        <a href="register.html" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-size: 1rem;">Start Earning Now</a>
+        <a href="login.html" class="btn btn-outline" style="padding: 0.75rem 1.75rem; font-size: 1rem;">Member Login</a>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Fast Payouts</h3>
+        <p>JazzCash & Easypaisa</p>
+      </div>
+      <div class="stat-card">
+        <h3>Offerwall.GG</h3>
+        <p>Verified Daily Tasks</p>
+      </div>
+      <div class="stat-card">
+        <h3>Secure</h3>
+        <p>Encrypted Firebase Platform</p>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>How Rewards Hub Works</h2>
+        <p>Get started in 3 simple steps and begin growing your daily earnings.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">1</div>
+          <h3>Create Account</h3>
+          <p>Register your free member profile using your email and Pakistani mobile number.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">2</div>
+          <h3>Complete Tasks</h3>
+          <p>Browse available offers, participate in partner surveys, and complete tasks.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">3</div>
+          <h3>Withdraw Cash</h3>
+          <p>Request instant payouts directly to your JazzCash or Easypaisa mobile wallet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about earning on Rewards Hub.</p>
+      </div>
+      <div class="faq-container">
+        <div class="faq-item">
+          <button class="faq-question">How do I start earning on Rewards Hub? <span>+</span></button>
+          <div class="faq-answer">Simply create an account, activate your membership, and browse available tasks in your user dashboard powered by Offerwall.GG.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">How do I withdraw my earnings? <span>+</span></button>
+          <div class="faq-answer">You can request withdrawals at any time once your available balance meets the minimum threshold. Payouts are processed securely to JazzCash and Easypaisa.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Are there any account verification requirements? <span>+</span></button>
+          <div class="faq-answer">Yes, active accounts require a standard security verification to ensure authentic participation and prevent bot abuse across partner offers.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Rewards Hub</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Pakistan's trusted paid-task platform supporting JazzCash and Easypaisa.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal & Policy</h4>
+        <ul>
+          <li><a href="terms.html">Terms & Conditions</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="refund-policy.html">Refund Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Rewards Hub Pakistan. All rights reserved.</p>
+      <p>Payments via JazzCash & Easypaisa</p>
+    </div>
+  </footer>
+
+  <script>
+    // FAQ Toggle
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        item.classList.toggle('active');
+        btn.querySelector('span').textContent = item.classList.contains('active') ? '-' : '+';
+      });
+    });
+
+    // Dark/Light Theme Toggle Logic
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const htmlElement = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      htmlElement.classList.remove('dark');
+      themeToggleBtn.textContent = '☀️';
+    } else {
+      htmlElement.classList.add('dark');
+      themeToggleBtn.textContent = '🌙';
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      if (htmlElement.classList.contains('dark')) {
+        htmlElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeToggleBtn.textContent = '☀️';
+      } else {
+        htmlElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeToggleBtn.textContent = '🌙';
+      }
+    });
+  </script>
+  <script type="text/javascript">
+    aclib.runAutoTag({
+        zoneId: 'r3z0rx3qet',
+    });
+  </script>
+</body>
+</html>

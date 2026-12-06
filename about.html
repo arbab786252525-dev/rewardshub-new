@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — Rewards Hub Pakistan</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.7; }
+    a { text-decoration: none; color: inherit; }
+
+    header { position: sticky; top: 0; background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+    .nav-container { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-right { display: flex; gap: 1rem; align-items: center; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; font-size: 0.9rem; }
+    .nav-links a { color: var(--text-muted); transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-main); }
+    .btn-primary { background: var(--primary); color: #fff; padding: 0.45rem 1rem; border-radius: 0.5rem; font-weight: 600; }
+
+    /* Theme Toggle Button */
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .theme-toggle:hover { border-color: var(--primary); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 3.5rem 1.5rem; }
+    .hero-box { text-align: center; margin-bottom: 3rem; }
+    .hero-box h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); font-weight: 800; margin-bottom: 0.75rem; }
+    .hero-box p { color: var(--text-muted); max-width: 680px; margin: 0 auto; font-size: 1.05rem; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    .card h2 { font-size: 1.3rem; color: var(--accent); margin-bottom: 0.75rem; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+    .card p:last-child { margin-bottom: 0; }
+
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .pillar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .pillar h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-main); }
+    .pillar p { font-size: 0.9rem; color: var(--text-muted); }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 3rem; background: var(--bg-card); }
+    .footer-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .footer-links a:hover { color: var(--accent); }
+    @media(max-width: 640px) { .nav-links a:not(.btn-primary) { display: none; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Rewards Hub</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="about.html" class="active">About</a>
+          <a href="contact.html">Contact</a>
+          <a href="login.html">Login</a>
+          <a href="register.html" class="btn-primary">Join Now</a>
+        </div>
+        <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-box">
+      <h1>Empowering Digital Micro-Earning in Pakistan</h1>
+      <p>Rewards Hub connects everyday smartphone and desktop users across Pakistan with verified global task providers, offering fast local payouts in PKR.</p>
+    </div>
+
+    <div class="card">
+      <h2>Our Mission</h2>
+      <p>Many online earning websites promise unrealistic returns or lack local Pakistani payout support. Rewards Hub was engineered to solve both problems by partnering directly with verified offerwall networks and integrating seamless <strong>JazzCash</strong> and <strong>Easypaisa</strong> withdrawals.</p>
+      <p>Every task completion is tracked through server-side postbacks, ensuring transparent accounting, zero fake balances, and a reliable user experience.</p>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <h3>🇵🇰 Local PKR Payouts</h3>
+        <p>No international bank accounts or PayPal required. Withdraw your verified rewards directly to your personal JazzCash or Easypaisa wallet.</p>
+      </div>
+      <div class="pillar">
+        <h3>🔒 Anti-Fraud Security</h3>
+        <p>Our secure serverless architecture keeps out automated bots, ensuring advertisers reward genuine Pakistani users.</p>
+      </div>
+      <div class="pillar">
+        <h3>⚡ Real-Time Ledger</h3>
+        <p>Track every single reward, coin conversion (1000 coins = 250 PKR), and withdrawal in your transparent financial ledger powered by Google Cloud Firestore.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="terms.html">Terms & Conditions</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <p>&copy; 2026 Rewards Hub Pakistan. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+
+    document.querySelectorAll('footer p')[0].innerHTML = `&copy; ${new Date().getFullYear()} Rewards Hub Pakistan. All rights reserved.`;
+  </script>
+</body>
+</html>

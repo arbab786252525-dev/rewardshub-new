@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earning Tasks — Rewards Hub</title>
+
+  <!-- Video.js Stylesheet -->
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 5.5rem; }
+    
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .balance-pill { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); padding: 0.3rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 700; }
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
+
+    .container { max-width: 600px; width: 100%; margin: 1.25rem auto; padding: 0 1rem; flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+
+    .promo-banner { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem 1.15rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .promo-text h4 { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.15rem; }
+    .promo-text p { font-size: 0.74rem; color: var(--text-muted); }
+    .btn-promo { background: var(--primary); color: #fff; padding: 0.55rem 0.95rem; border-radius: 0.65rem; font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
+    .btn-promo:hover { background: var(--primary-hover); }
+
+    .tabs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; background: var(--bg-card); padding: 0.35rem; border: 1px solid var(--border); border-radius: 0.85rem; }
+    .tab-btn { background: transparent; border: none; padding: 0.65rem; border-radius: 0.6rem; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .search-box { position: relative; }
+    .search-input { width: 100%; padding: 0.7rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.75rem; color: var(--text-main); font-size: 0.825rem; outline: none; transition: border-color 0.2s; }
+    .search-input:focus { border-color: var(--accent); }
+
+    .tasks-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .task-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; transition: border-color 0.2s, transform 0.15s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .task-card:hover { border-color: rgba(56, 189, 248, 0.4); }
+    .task-card.completed-card { opacity: 0.65; border-color: rgba(16, 185, 129, 0.25); }
+
+    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+    .task-cat { display: inline-block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); background: rgba(56, 189, 248, 0.1); padding: 0.15rem 0.5rem; border-radius: 0.4rem; margin-bottom: 0.35rem; }
+    .task-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); line-height: 1.35; }
+    .task-reward { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.3rem 0.65rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+    
+    .task-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+    .task-video-box { width: 100%; margin: 0.4rem 0; border-radius: 0.65rem; overflow: hidden; background: #000; border: 1px solid var(--border); }
+    .task-video-box video { width: 100%; max-height: 220px; display: block; }
+
+    .task-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 0.45rem; border-top: 1px solid var(--border); margin-top: 0.15rem; }
+    .task-meta { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.35rem; }
+    
+    .empty-state { text-align: center; color: var(--text-muted); padding: 3rem 1rem; font-size: 0.875rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; }
+
+    .footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1.5rem 1rem; text-align: center; margin-top: auto; }
+    .footer-links { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--text-muted); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.5rem 0; z-index: 1000; box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 500; gap: 0.2rem; transition: color 0.2s; padding: 0.25rem 0; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active, .nav-item:hover { color: var(--accent); }
+
+    .toast-container { position: fixed; bottom: 5rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">Rewards Hub</div>
+    <div class="header-right">
+      <div class="balance-pill" id="header-balance">Rs. 0.00</div>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="promo-banner">
+      <div class="promo-text">
+        <h4>Promote Your Channel or Link</h4>
+        <p>Get real views, subscribers & clicks from members</p>
+      </div>
+      <a href="create-task.html" class="btn-promo">➕ Post Task</a>
+    </div>
+
+    <div class="tabs-grid">
+      <button class="tab-btn active" id="tab-admin" onclick="switchTab('admin')">Official Tasks</button>
+      <button class="tab-btn" id="tab-advertiser" onclick="switchTab('advertiser')">Community Tasks</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="task-search" class="search-input" placeholder="Search tasks by title or category..." oninput="filterTasks()">
+    </div>
+
+    <div class="tasks-list" id="tasks-container">
+      <div class="empty-state">Loading available tasks...</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 Rewards Hub Pakistan. All rights reserved.</div>
+  </footer>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      Home
+    </a>
+    <a href="tasks.html" class="nav-item active">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.65 2.65 0 0121 17.25l-5.83-5.83M15 11.25a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      Tasks
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H3m18 0l-4.5-4.5M21 12l-4.5 4.5M3 12h18"/></svg>
+      Wallet
+    </a>
+    <a href="withdraw.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Withdraw
+    </a>
+  </nav>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, addDoc, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    let currentTab = "admin";
+    let currentUser = null;
+    let completedTaskIds = [];
+    let allTasksCache = [];
+
+    const OFFICIAL_VIDEO_TASKS = [
+      {
+        id: "official_video_1",
+        title: "Watch Partner Video Stream #1",
+        category: "Official Task",
+        description: "Watch this video completely to earn instant coins converted to PKR.",
+        reward: 12.00,
+        type: "video",
+        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+        clickUrl: "https://indotask.site",
+        createdBy: "admin"
+      },
+      {
+        id: "official_video_2",
+        title: "Sponsored Promo Stream #2",
+        category: "Official Task",
+        description: "Stream the video till the end and get credited instantly.",
+        reward: 10.00,
+        type: "video",
+        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+        clickUrl: "https://indotask.site",
+        createdBy: "admin"
+      }
+    ];
+
+    window.switchTab = function(tab) {
+      currentTab = tab;
+      document.getElementById("tab-admin").className = tab === "admin" ? "tab-btn active" : "tab-btn";
+      document.getElementById("tab-advertiser").className = tab === "advertiser" ? "tab-btn active" : "tab-btn";
+      renderFilteredTasks();
+    };
+
+    window.filterTasks = function() {
+      renderFilteredTasks();
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+
+      onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.isActivated !== true) {
+            window.location.href = `payment.html?user_id=${user.uid}`;
+            return;
+          }
+          const baseBalance = parseFloat(data.balance || 0);
+          const pkrFromCoins = parseInt(data.coins || 0) * 0.25;
+          document.getElementById("header-balance").textContent = `Rs. ${(baseBalance + pkrFromCoins).toFixed(2)}`;
+          completedTaskIds = data.completedTasks || [];
+          renderFilteredTasks();
+        }
+      });
+
+      onSnapshot(collection(db, "tasks"), (snapshot) => {
+        allTasksCache = [...OFFICIAL_VIDEO_TASKS];
+        snapshot.forEach((docSnap) => {
+          allTasksCache.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderFilteredTasks();
+      }, (error) => {
+        console.error("Tasks load error:", error);
+        allTasksCache = [...OFFICIAL_VIDEO_TASKS];
+        renderFilteredTasks();
+      });
+    });
+
+    function renderFilteredTasks() {
+      const container = document.getElementById("tasks-container");
+      const queryText = (document.getElementById("task-search").value || "").toLowerCase().trim();
+      container.innerHTML = "";
+
+      const filtered = allTasksCache.filter((task) => {
+        const isUserTask = task.createdBy && task.createdBy !== "admin";
+        const matchesTab = (currentTab === "admin" && !isUserTask) || (currentTab === "advertiser" && isUserTask);
+        if (!matchesTab) return false;
+
+        if (currentUser && task.createdBy === currentUser.uid) return false;
+
+        if (queryText) {
+          const titleMatch = (task.title || "").toLowerCase().includes(queryText);
+          const catMatch = (task.category || "").toLowerCase().includes(queryText);
+          const descMatch = (task.description || "").toLowerCase().includes(queryText);
+          return titleMatch || catMatch || descMatch;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No ${currentTab === 'admin' ? 'Official' : 'Community'} tasks available right now.</div>`;
+        return;
+      }
+
+      filtered.forEach((task) => {
+        const isDone = completedTaskIds.includes(task.id);
+        const isUserTask = task.createdBy && task.createdBy !== "admin";
+        const isVideoTask = task.type === "video" || task.videoUrl;
+
+        const card = document.createElement("div");
+        card.className = `task-card ${isDone ? 'completed-card' : ''}`;
+        
+        let cardHTML = `
+          <div class="task-top">
+            <div>
+              <span class="task-cat">${task.category || (isUserTask ? 'Promotion' : 'Official')}</span>
+              <div class="task-title">${task.title}</div>
+            </div>
+            <div class="task-reward">+ Rs. ${task.reward}</div>
+          </div>
+          <div class="task-desc">${task.description}</div>
+        `;
+
+        if (isVideoTask) {
+          cardHTML += `
+            <div class="task-video-box">
+              <video id="vid-${task.id}" controls preload="metadata" ${isDone ? 'disabled' : ''}>
+                <source src="${task.videoUrl}" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          `;
+        }
+
+        cardHTML += `
+          <div class="task-footer">
+            <span class="task-meta">${isUserTask ? '👤 Member Campaign' : '🛡️ Verified Official'}</span>
+        `;
+
+        if (isVideoTask) {
+          cardHTML += `<span style="font-size: 0.75rem; color: var(--accent);" id="status-${task.id}">${isDone ? 'Completed ✓' : 'Watch full video to claim'}</span>`;
+        } else {
+          cardHTML += `
+            <button class="btn-promo" id="btn-${task.id}" ${isDone ? 'disabled' : ''} onclick="completeTask('${task.id}', ${task.reward}, '${task.link || '#'}', '${task.title.replace(/'/g, "\\'")}')">
+              ${isDone ? 'Completed ✓' : 'Start & Claim →'}
+            </button>
+          `;
+        }
+
+        cardHTML += `</div>`;
+        card.innerHTML = cardHTML;
+        container.appendChild(card);
+
+        if (isVideoTask && !isDone) {
+          const videoElement = document.getElementById(`vid-${task.id}`);
+          if (videoElement) {
+            videoElement.onended = () => {
+              if (task.clickUrl) {
+                window.open(task.clickUrl, '_blank');
+              }
+              completeTask(task.id, task.reward, task.clickUrl || '#', task.title);
+            };
+          }
+        }
+      });
+    }
+
+    window.completeTask = async function(taskId, rewardAmount, taskLink, taskTitle) {
+      if (!currentUser || completedTaskIds.includes(taskId)) return;
+
+      const statusSpan = document.getElementById(`status-${taskId}`);
+      if (statusSpan) {
+        statusSpan.textContent = "Verifying completion...";
+      }
+
+      if (taskLink && taskLink !== '#') {
+        window.open(taskLink, '_blank');
+      }
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          balance: increment(rewardAmount),
+          totalEarnings: increment(rewardAmount),
+          completedTasks: arrayUnion(taskId)
+        });
+
+        await addDoc(collection(db, "transactions"), {
+          userId: currentUser.uid,
+          type: "task_reward",
+          amount: rewardAmount,
+          description: `Earned from: ${taskTitle}`,
+          createdAt: serverTimestamp()
+        });
+
+        showToast(`Success! Rs. ${rewardAmount} credited to your wallet.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not verify task. Please try again.", "error");
+        if (statusSpan) {
+          statusSpan.textContent = "Watch full video to claim";
+        }
+      }
+    };
+  </script>
+</body>
+</html>

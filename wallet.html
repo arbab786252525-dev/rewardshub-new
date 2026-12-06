@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wallet — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 5.5rem; }
+    
+    /* Top Header Bar */
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
+
+    /* Container */
+    .container { max-width: 600px; width: 100%; margin: 1.25rem auto; padding: 0 1rem; flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* Wallet Summary Card */
+    .wallet-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.5rem; text-align: center; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    .wallet-card h3 { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; }
+    .wallet-card .balance-val { font-size: 2.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem; }
+    .wallet-card .coins-val { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin-bottom: 1rem; }
+    
+    .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .btn-wallet { padding: 0.7rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.85rem; text-decoration: none; text-align: center; transition: all 0.2s; }
+    .btn-wallet.primary { background: var(--primary); color: #fff; }
+    .btn-wallet.primary:hover { background: var(--primary-hover); }
+    .btn-wallet.secondary { background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); }
+    .btn-wallet.secondary:hover { border-color: var(--accent); }
+
+    /* Ledger Section */
+    .section-title { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+    
+    .ledger-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .ledger-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .ledger-info h5 { font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.2rem; }
+    .ledger-info p { font-size: 0.75rem; color: var(--text-muted); }
+    .ledger-amount { font-size: 0.95rem; font-weight: 700; }
+    .ledger-amount.credit { color: var(--success); }
+    .ledger-amount.debit { color: var(--error); }
+
+    .empty-state { text-align: center; color: var(--text-muted); padding: 3rem 1rem; font-size: 0.85rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; }
+
+    /* Professional Footer */
+    .footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1.5rem 1rem; text-align: center; margin-top: auto; }
+    .footer-links { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Bottom App Navigation Bar */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.5rem 0; z-index: 1000; box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 500; gap: 0.2rem; transition: color 0.2s; padding: 0.25rem 0; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active, .nav-item:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="logo">Rewards Hub</div>
+    <div class="header-right">
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent);">My Wallet</div>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="container">
+    
+    <!-- Wallet Summary Card -->
+    <div class="wallet-card">
+      <h3>Available Balance</h3>
+      <div class="balance-val" id="wallet-balance">Rs. 0.00</div>
+      <div class="coins-val" id="wallet-coins">🪙 0 Coins Available</div>
+      <div class="wallet-actions">
+        <a href="withdraw.html" class="btn-wallet primary">Withdraw Funds</a>
+        <a href="tasks.html" class="btn-wallet secondary">Earn More</a>
+      </div>
+    </div>
+
+    <!-- Transaction Ledger -->
+    <div>
+      <div class="section-title">
+        <span>📜 Transaction Ledger</span>
+      </div>
+      <div class="ledger-list" id="ledger-container">
+        <div class="empty-state">Loading transaction history...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Professional Footer -->
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 Rewards Hub Pakistan. All rights reserved.</div>
+  </footer>
+
+  <!-- Bottom App Navigation Bar -->
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      Home
+    </a>
+    <a href="tasks.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.65 2.65 0 0121 17.25l-5.83-5.83M15 11.25a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      Tasks
+    </a>
+    <a href="wallet.html" class="nav-item active">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H3m18 0l-4.5-4.5M21 12l-4.5 4.5M3 12h18"/></svg>
+      Wallet
+    </a>
+    <a href="withdraw.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Withdraw
+    </a>
+  </nav>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Listen to user profile for live balance & coins conversion (1000 coins = 250 PKR)
+      onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.isActivated !== true) {
+            window.location.href = `payment.html?user_id=${user.uid}`;
+            return;
+          }
+          const baseBalance = parseFloat(data.balance || 0);
+          const coins = parseInt(data.coins || 0);
+          const pkrFromCoins = coins * 0.25;
+          const totalPkr = baseBalance + pkrFromCoins;
+
+          document.getElementById("wallet-balance").textContent = `Rs. ${totalPkr.toFixed(2)}`;
+          document.getElementById("wallet-coins").textContent = `🪙 ${coins} Coins Available`;
+        }
+      });
+
+      // Listen to transactions ledger for this user
+      const q = query(collection(db, "transactions"), where("userId", "==", user.uid));
+      onSnapshot(q, (snapshot) => {
+        const container = document.getElementById("ledger-container");
+        container.innerHTML = "";
+
+        if (snapshot.empty) {
+          container.innerHTML = `<div class="empty-state">No transactions recorded yet. Complete tasks to earn!</div>`;
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const tx = docSnap.data();
+          const isCredit = tx.type === "task_reward" || tx.amount > 0;
+          
+          const item = document.createElement("div");
+          item.className = "ledger-item";
+          item.innerHTML = `
+            <div class="ledger-info">
+              <h5>${tx.description || 'Transaction'}</h5>
+              <p>${tx.createdAt ? new Date(tx.createdAt.toDate()).toLocaleString() : 'Recent'}</p>
+            </div>
+            <div class="ledger-amount ${isCredit ? 'credit' : 'debit'}">
+              ${isCredit ? '+' : '-'}Rs. ${Math.abs(tx.amount || 0).toFixed(2)}
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

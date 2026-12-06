@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 3rem; }
+    
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+
+    .container { max-width: 1100px; width: 100%; margin: 1.5rem auto; padding: 0 1rem; flex: 1; display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .stat-card h5 { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem; }
+    .stat-card .val { font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+
+    .section-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .section-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); color: var(--text-main); }
+    th { font-weight: 600; color: var(--text-muted); background: rgba(0,0,0,0.02); }
+
+    .badge { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 1rem; text-transform: capitalize; }
+    .badge.active, .badge.paid, .badge.resolved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge.pending, .badge.open { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.blocked, .badge.rejected { background: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .btn-action { padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
+    .btn-approve { background: var(--success); color: #fff; }
+    .btn-approve:hover { opacity: 0.9; }
+    .btn-block { background: var(--error); color: #fff; }
+    .btn-block:hover { opacity: 0.9; }
+
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+
+    footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: auto; background: var(--bg-card); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">Rewards Hub — Admin Panel</div>
+    <div class="header-right">
+      <a href="dashboard.html" style="font-size: 0.85rem; color: var(--accent); font-weight: 600;">← User Dashboard</a>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="container" id="admin-auth-guard" style="display: none;">
+    
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h5>Total Users</h5>
+        <div class="val" id="stat-total-users">0</div>
+      </div>
+      <div class="stat-card">
+        <h5>Active / Activated</h5>
+        <div class="val" id="stat-active-users">0</div>
+      </div>
+      <div class="stat-card">
+        <h5>Pending Withdrawals</h5>
+        <div class="val" id="stat-pending-withdrawals">Rs. 0</div>
+      </div>
+      <div class="stat-card">
+        <h5>Open Support Tickets</h5>
+        <div class="val" id="stat-open-tickets">0</div>
+      </div>
+    </div>
+
+    <!-- Users Management -->
+    <div class="section-box">
+      <div class="section-title">👥 Registered Users Management</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Name / Email</th>
+              <th>Balance (PKR)</th>
+              <th>Coins</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Withdrawals Requests -->
+    <div class="section-box">
+      <div class="section-title">💸 Withdrawal Payout Requests</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>User Email</th>
+              <th>Method & Account</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawals-table-body">
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading withdrawal requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Support Tickets -->
+    <div class="section-box">
+      <div class="section-title">🎫 Support & Campaign Tickets</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>User Email</th>
+              <th>Category & Subject</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-table-body">
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading support tickets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="unauthorized-msg" style="text-align: center; padding: 5rem 1rem; display: none;">
+    <h2 style="font-size: 1.5rem; color: var(--error); margin-bottom: 0.5rem;">Access Denied (Admin Role Required)</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">Apne Firebase Firestore mein jaakar apne user document ke andar <strong>role: "admin"</strong> field set karein.</p>
+    <a href="dashboard.html" style="display: inline-block; color: var(--accent); font-weight: 600;">← Return to User Dashboard</a>
+  </div>
+
+  <footer>&copy; 2026 Rewards Hub Pakistan. Admin Management System.</footer>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        // Check admin role in Firestore
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (!userDoc.exists() || userDoc.data().role !== "admin") {
+          document.getElementById("unauthorized-msg").style.display = "block";
+          return;
+        }
+
+        document.getElementById("admin-auth-guard").style.display = "flex";
+
+        // 1. Listen to Users
+        onSnapshot(collection(db, "users"), (snapshot) => {
+          const tbody = document.getElementById("users-table-body");
+          tbody.innerHTML = "";
+          let total = 0, active = 0;
+
+          snapshot.forEach((docSnap) => {
+            total++;
+            const u = docSnap.data();
+            if (u.isActivated) active++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${u.fullName || 'User'}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${u.email}</span></td>
+              <td>Rs. ${(u.balance || 0).toFixed(2)}</td>
+              <td>🪙 ${u.coins || 0}</td>
+              <td><span class="badge ${u.isBlocked ? 'blocked' : (u.isActivated ? 'active' : 'pending')}">${u.isBlocked ? 'Blocked' : (u.isActivated ? 'Active' : 'Unpaid')}</span></td>
+              <td>
+                <button class="btn-action ${u.isBlocked ? 'btn-approve' : 'btn-block'}" onclick="window.toggleBlockUser('${docSnap.id}', ${!u.isBlocked})">
+                  ${u.isBlocked ? 'Unblock' : 'Block'}
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById("stat-total-users").textContent = total;
+          document.getElementById("stat-active-users").textContent = active;
+        });
+
+        // 2. Listen to Withdrawals
+        onSnapshot(collection(db, "withdrawals"), (snapshot) => {
+          const tbody = document.getElementById("withdrawals-table-body");
+          tbody.innerHTML = "";
+          let pendingSum = 0;
+
+          if (snapshot.empty) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No withdrawal requests.</td></tr>`;
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const w = { id: docSnap.id, ...docSnap.data() };
+            if (w.status === "pending") pendingSum += (w.amount || 0);
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${w.userEmail || 'User'}</td>
+              <td><strong>${w.method}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${w.accountNumber} (${w.accountTitle})</span></td>
+              <td><strong>Rs. ${w.amount}</strong></td>
+              <td><span class="badge ${w.status}">${w.status}</span></td>
+              <td>
+                ${w.status === 'pending' ? `<button class="btn-action btn-approve" onclick="window.updateWithdrawalStatus('${docSnap.id}', 'paid')">Mark Paid</button>` : 'Completed'}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById("stat-pending-withdrawals").textContent = `Rs. ${pendingSum}`;
+        });
+
+        // 3. Listen to Support Tickets
+        onSnapshot(collection(db, "tickets"), (snapshot) => {
+          const tbody = document.getElementById("tickets-table-body");
+          tbody.innerHTML = "";
+          let openCount = 0;
+
+          if (snapshot.empty) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No support tickets.</td></tr>`;
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const t = { id: docSnap.id, ...docSnap.data() };
+            if (t.status === "open") openCount++;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${t.userEmail || 'User'}</td>
+              <td><strong>[${t.category}]</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${t.subject}</span></td>
+              <td style="max-width: 250px; white-space: pre-wrap; font-size:0.8rem;">${t.message}</td>
+              <td><span class="badge ${t.status || 'open'}">${t.status || 'open'}</span></td>
+              <td>
+                ${t.status === 'open' ? `<button class="btn-action btn-approve" onclick="window.resolveTicket('${docSnap.id}')">Resolve</button>` : 'Resolved'}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById("stat-open-tickets").textContent = openCount;
+        });
+
+      } catch (err) {
+        console.error("Admin Auth Error:", err);
+        document.getElementById("unauthorized-msg").style.display = "block";
+      }
+    });
+
+    window.toggleBlockUser = async function(uid, blockStatus) {
+      try {
+        await updateDoc(doc(db, "users", uid), { isBlocked: blockStatus });
+        showToast(blockStatus ? "User blocked successfully." : "User unblocked successfully.", "success");
+      } catch (err) {
+        showToast("Action failed.", "error");
+      }
+    };
+
+    window.updateWithdrawalStatus = async function(withdrawId, newStatus) {
+      try {
+        await updateDoc(doc(db, "withdrawals", withdrawId), { status: newStatus });
+        showToast("Withdrawal marked as paid!", "success");
+      } catch (err) {
+        showToast("Failed to update withdrawal.", "error");
+      }
+    };
+
+    window.resolveTicket = async function(ticketId) {
+      try {
+        await updateDoc(doc(db, "tickets", ticketId), { status: "resolved" });
+        showToast("Support ticket resolved!", "success");
+      } catch (err) {
+        showToast("Failed to resolve ticket.", "error");
+      }
+    };
+  </script>
+</body>
+</html>

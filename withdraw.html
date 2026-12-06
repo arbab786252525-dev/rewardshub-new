@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Withdraw Funds — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 5.5rem; }
+    
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
+
+    .container { max-width: 600px; width: 100%; margin: 1.25rem auto; padding: 0 1rem; flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .balance-banner { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.15rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .balance-banner span { font-size: 0.85rem; color: var(--text-muted); }
+    .balance-banner strong { font-size: 1.4rem; font-weight: 800; color: var(--success); }
+
+    .form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.15rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+    .form-group input, .form-group select { width: 100%; padding: 0.75rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 0.75rem; color: var(--text-main); font-size: 0.875rem; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    
+    .btn-submit { width: 100%; padding: 0.85rem; background: var(--primary); color: #fff; border: none; border-radius: 0.75rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+    .btn-submit:hover { background: var(--primary-hover); }
+
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+    .payout-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .payout-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .payout-info h5 { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+    .payout-info p { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem; }
+    
+    .badge { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 1rem; text-transform: capitalize; }
+    .badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.paid { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge.rejected { background: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1.5rem 1rem; text-align: center; margin-top: auto; }
+    .footer-links { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--text-muted); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.5rem 0; z-index: 1000; box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 500; gap: 0.2rem; transition: color 0.2s; padding: 0.25rem 0; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active, .nav-item:hover { color: var(--accent); }
+
+    .toast-container { position: fixed; bottom: 5rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">Rewards Hub</div>
+    <div class="header-right">
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent);">Withdraw Funds</div>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <div class="balance-banner">
+      <span>Withdrawable Balance</span>
+      <strong id="avail-balance">Rs. 0.00</strong>
+    </div>
+
+    <div class="form-card">
+      <h3 style="font-size: 1rem; color: var(--text-main);">Request Instant Payout</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted);">Minimum withdrawal limit is <strong>Rs. 10</strong>.</p>
+      
+      <form id="withdraw-form">
+        <div class="form-group">
+          <label>Select Payment Method</label>
+          <select id="w-method" required>
+            <option value="JazzCash">JazzCash</option>
+            <option value="Easypaisa">Easypaisa</option>
+            <option value="NayaPay">NayaPay</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Account Title (Full Name)</label>
+          <input type="text" id="w-title" required placeholder="e.g., Ali Raza">
+        </div>
+        <div class="form-group">
+          <label>Account Number / NayaPay ID</label>
+          <input type="text" id="w-account" required placeholder="03XXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Amount to Withdraw (PKR)</label>
+          <input type="number" id="w-amount" required min="10" step="1" placeholder="10">
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn-submit">Submit Withdrawal Request</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="section-title">💸 Recent Withdrawal Requests</div>
+      <div class="payout-list" id="payout-history">
+        <div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1.5rem; background:var(--bg-card); border-radius:0.85rem; border:1px solid var(--border);">Loading history...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 Rewards Hub Pakistan. All rights reserved.</div>
+  </footer>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      Home
+    </a>
+    <a href="tasks.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.65 2.65 0 0121 17.25l-5.83-5.83M15 11.25a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      Tasks
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H3m18 0l-4.5-4.5M21 12l-4.5 4.5M3 12h18"/></svg>
+      Wallet
+    </a>
+    <a href="withdraw.html" class="nav-item active">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Withdraw
+    </a>
+  </nav>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, collection, query, where, onSnapshot, updateDoc, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    let currentUser = null;
+    let currentBalance = 0;
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+
+      onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.isActivated !== true) {
+            window.location.href = `payment.html?user_id=${user.uid}`;
+            return;
+          }
+          const baseBalance = parseFloat(data.balance || 0);
+          const pkrFromCoins = parseInt(data.coins || 0) * 0.25;
+          currentBalance = baseBalance + pkrFromCoins;
+          document.getElementById("avail-balance").textContent = `Rs. ${currentBalance.toFixed(2)}`;
+        }
+      });
+
+      const q = query(collection(db, "withdrawals"), where("userId", "==", user.uid));
+      onSnapshot(q, (snapshot) => {
+        const list = document.getElementById("payout-history");
+        list.innerHTML = "";
+
+        if (snapshot.empty) {
+          list.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1.5rem; background:var(--bg-card); border-radius:0.85rem; border:1px solid var(--border);">No withdrawal requests yet.</div>`;
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const w = docSnap.data();
+          const item = document.createElement("div");
+          item.className = "payout-item";
+          item.innerHTML = `
+            <div class="payout-info">
+              <h5>Rs. ${w.amount} via ${w.method}</h5>
+              <p>${w.accountNumber} (${w.accountTitle}) • ${w.createdAt ? new Date(w.createdAt.toDate()).toLocaleDateString() : 'Just now'}</p>
+            </div>
+            <span class="badge ${w.status}">${w.status}</span>
+          `;
+          list.appendChild(item);
+        });
+      });
+    });
+
+    document.getElementById("withdraw-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const method = document.getElementById("w-method").value;
+      const accountTitle = document.getElementById("w-title").value.trim();
+      const accountNumber = document.getElementById("w-account").value.trim();
+      const amount = parseFloat(document.getElementById("w-amount").value);
+
+      if (amount < 10) {
+        showToast("Minimum withdrawal amount is Rs. 10.", "error");
+        return;
+      }
+
+      if (amount > currentBalance) {
+        showToast("Insufficient withdrawable balance.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          balance: increment(-amount)
+        });
+
+        await addDoc(collection(db, "withdrawals"), {
+          userId: currentUser.uid,
+          userEmail: currentUser.email,
+          method,
+          accountTitle,
+          accountNumber,
+          amount,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        await addDoc(collection(db, "transactions"), {
+          userId: currentUser.uid,
+          type: "withdrawal",
+          amount: -amount,
+          description: `Withdrawal request via ${method} (${accountNumber})`,
+          createdAt: serverTimestamp()
+        });
+
+        showToast("Withdrawal request submitted successfully!", "success");
+        document.getElementById("withdraw-form").reset();
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to submit withdrawal request.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Withdrawal Request";
+      }
+    });
+  </script>
+</body>
+</html>

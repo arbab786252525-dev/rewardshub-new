@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Support & Tickets — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 5.5rem; }
+    
+    .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
+    .back-link { font-size: 0.8rem; color: var(--accent); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; }
+
+    .container { max-width: 600px; width: 100%; margin: 1.25rem auto; padding: 0 1rem; flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.15rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.15rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 0.75rem; color: var(--text-main); font-size: 0.875rem; outline: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+    
+    .btn-submit { width: 100%; padding: 0.85rem; background: var(--primary); color: #fff; border: none; border-radius: 0.75rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+    .btn-submit:hover { background: var(--primary-hover); }
+
+    .section-title { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+    .ticket-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .ticket-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .ticket-subject { font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+    .ticket-msg { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+    
+    .badge { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 1rem; text-transform: capitalize; }
+    .badge.open { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.resolved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1.5rem 1rem; text-align: center; margin-top: auto; }
+    .footer-links { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--text-muted); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.5rem 0; z-index: 1000; box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 500; gap: 0.2rem; transition: color 0.2s; padding: 0.25rem 0; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active, .nav-item:hover { color: var(--accent); }
+
+    .toast-container { position: fixed; bottom: 5rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">Rewards Hub</div>
+    <div class="header-right">
+      <a href="dashboard.html" class="back-link">← Back</a>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <div class="form-card">
+      <h3 style="font-size: 1.05rem; color: var(--text-main);">🎫 Submit Support Ticket</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted);">Describe your issue below. Our support team will review and resolve it promptly.</p>
+      
+      <form id="ticket-form">
+        <div class="form-group">
+          <label>Issue Category</label>
+          <select id="t-category" required>
+            <option value="Deposit Issue">Deposit / Payment Verification</option>
+            <option value="Withdrawal Issue">Withdrawal / Payout Delay</option>
+            <option value="Task Issue">Task Completion Problem</option>
+            <option value="Account / Other">Account & Other Inquiry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject / Short Description</label>
+          <input type="text" id="t-subject" required placeholder="e.g., Deposit not approved yet">
+        </div>
+        <div class="form-group">
+          <label>Detailed Message (Trx ID, Phone Number, etc.)</label>
+          <textarea id="t-message" rows="4" required placeholder="Provide all necessary details so we can resolve quickly..."></textarea>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn-submit">Submit Support Ticket</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="section-title">📂 Your Support Tickets</div>
+      <div class="ticket-list" id="tickets-container">
+        <div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1.5rem; background:var(--bg-card); border-radius:0.85rem; border:1px solid var(--border);">Loading tickets...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 Rewards Hub Pakistan. All rights reserved.</div>
+  </footer>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      Home
+    </a>
+    <a href="tasks.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.65 2.65 0 0121 17.25l-5.83-5.83M15 11.25a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      Tasks
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H3m18 0l-4.5-4.5M21 12l-4.5 4.5M3 12h18"/></svg>
+      Wallet
+    </a>
+    <a href="withdraw.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Withdraw
+    </a>
+  </nav>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+
+      // Load user's submitted support tickets
+      const q = query(collection(db, "tickets"), where("userId", "==", user.uid));
+      onSnapshot(q, (snapshot) => {
+        const container = document.getElementById("tickets-container");
+        container.innerHTML = "";
+
+        if (snapshot.empty) {
+          container.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:1.5rem; background:var(--bg-card); border-radius:0.85rem; border:1px solid var(--border);">No support tickets submitted yet.</div>`;
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const t = docSnap.data();
+          const card = document.createElement("div");
+          card.className = "ticket-card";
+          card.innerHTML = `
+            <div class="ticket-top">
+              <div>
+                <span style="font-size:0.7rem; color:var(--accent); font-weight:600;">[${t.category}]</span>
+                <div class="ticket-subject">${t.subject}</div>
+              </div>
+              <span class="badge ${t.status || 'open'}">${t.status || 'open'}</span>
+            </div>
+            <div class="ticket-msg">${t.message}</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem;">Submitted on: ${t.createdAt ? new Date(t.createdAt.toDate()).toLocaleDateString() : 'Just now'}</div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    });
+
+    document.getElementById("ticket-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const category = document.getElementById("t-category").value;
+      const subject = document.getElementById("t-subject").value.trim();
+      const message = document.getElementById("t-message").value.trim();
+
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Submitting Ticket...";
+
+      try {
+        await addDoc(collection(db, "tickets"), {
+          userId: currentUser.uid,
+          userEmail: currentUser.email,
+          category,
+          subject,
+          message,
+          status: "open",
+          createdAt: serverTimestamp()
+        });
+
+        showToast("Support ticket submitted successfully!", "success");
+        document.getElementById("ticket-form").reset();
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to submit ticket. Try again.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Support Ticket";
+      }
+    });
+  </script>
+</body>
+</html>

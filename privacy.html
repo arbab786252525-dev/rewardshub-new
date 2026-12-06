@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.75; }
+    a { text-decoration: none; color: inherit; }
+
+    header { position: sticky; top: 0; background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+    .nav-container { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { color: var(--accent); font-size: 0.9rem; font-weight: 500; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Theme Toggle Button */
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .theme-toggle:hover { border-color: var(--primary); }
+
+    .container { max-width: 850px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .legal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    h1 { font-size: 1.85rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .updated { font-size: 0.85rem; color: var(--accent); margin-bottom: 2rem; }
+    h2 { font-size: 1.15rem; color: var(--text-main); margin: 1.5rem 0 0.5rem; }
+    p, li { color: var(--text-muted); font-size: 0.94rem; }
+    ul { margin-left: 1.25rem; margin-top: 0.4rem; }
+    footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--bg-card); margin-top: 2rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Rewards Hub</a>
+      <div class="nav-right">
+        <a href="index.html" class="back-link">&larr; Back to Home</a>
+        <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="legal-card">
+      <h1>Privacy Policy</h1>
+      <div class="updated">Last Updated: December 2026</div>
+
+      <h2>1. Information We Collect</h2>
+      <p>When you register and use Rewards Hub, we collect essential account and payout information:</p>
+      <ul>
+        <li>Full Name, Email Address, and Pakistani Mobile Number.</li>
+        <li>JazzCash, Easypaisa, or NayaPay account details provided for deposits and withdrawals.</li>
+        <li>Automated transaction references processed securely via PaySMM.</li>
+        <li>Anonymous User ID (UID) shared with partner offerwalls to credit completed tasks.</li>
+      </ul>
+
+      <h2>2. How We Use Your Information</h2>
+      <p>Your information is strictly used to authenticate your account, verify registration deposits, credit task earnings, process mobile wallet withdrawals, and prevent multi-account fraud.</p>
+
+      <h2>3. Data Storage & Security</h2>
+      <p>All user data is hosted on Google Firebase (Cloud Firestore & Firebase Authentication) with strict security rules. We never sell, rent, or trade your personal phone number or email address to third-party marketers.</p>
+
+      <h2>4. Your Rights</h2>
+      <p>You may update your profile details or request account closure at any time through your dashboard or by contacting support at <strong>info@indotask.site</strong>.</p>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Rewards Hub Pakistan. All rights reserved.</footer>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Support — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+
+    header { position: sticky; top: 0; background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+    .nav-container { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-right { display: flex; gap: 1rem; align-items: center; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; font-size: 0.9rem; }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a.active, .nav-links a:hover { color: var(--text-main); }
+    .btn-nav { background: var(--primary); color: #fff !important; padding: 0.45rem 1rem; border-radius: 0.5rem; font-weight: 600; }
+
+    /* Theme Toggle Button */
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .theme-toggle:hover { border-color: var(--primary); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 3.5rem 1.5rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
+    .info-card, .form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    .contact-item { margin-bottom: 1.25rem; }
+    .contact-item span { display: block; font-size: 0.8rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .contact-item p { font-size: 0.95rem; color: var(--text-main); margin-top: 0.2rem; }
+
+    .form-group { margin-bottom: 1.15rem; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.45rem; }
+    input, textarea, select { width: 100%; padding: 0.75rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-main); font-size: 0.925rem; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 120px; resize: vertical; }
+    .btn-primary { width: 100%; padding: 0.85rem; background: var(--primary); color: #fff; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.8rem 1.25rem; border-radius: 0.5rem; font-size: 0.875rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+
+    @media(max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .nav-links a:not(.btn-nav) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Rewards Hub</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="contact.html" class="active">Contact</a>
+          <a href="login.html">Login</a>
+          <a href="register.html" class="btn-nav">Join Now</a>
+        </div>
+        <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="info-card">
+      <h1>Get in Touch</h1>
+      <p class="subtitle">Have a question about account verification, tasks, or payouts? Our Pakistan support team responds within 24 hours.</p>
+
+      <div class="contact-item">
+        <span>Support Email</span>
+        <p id="support-email">info@indotask.site</p>
+      </div>
+      <div class="contact-item">
+        <span>Support Hours</span>
+        <p>Monday – Saturday (10:00 AM – 8:00 PM PKT)</p>
+      </div>
+      <div class="contact-item">
+        <span>Registered Users</span>
+        <p>Already have an account? <a href="login.html" style="color: var(--accent); text-decoration: underline;">Log in</a> to open a priority support ticket.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form id="contact-form">
+        <div class="form-group">
+          <label>Your Full Name</label>
+          <input type="text" id="name" required placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label>Topic</label>
+          <select id="topic">
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Account Activation">Account Activation (Rs. 100 Deposit)</option>
+            <option value="Withdrawal Help">Withdrawal / Payout Help</option>
+            <option value="Task Credit Issue">Task Credit Issue</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="message" required placeholder="Describe how we can help you..."></textarea>
+        </div>
+        <button type="submit" id="submit-btn" class="btn-primary">Send Message</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Load dynamic support email from platform settings if available
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, "settings", "platform"));
+        if (snap.exists() && snap.data().supportEmail) {
+          document.getElementById("support-email").textContent = snap.data().supportEmail;
+        }
+      } catch (e) {}
+    })();
+
+    const form = document.getElementById("contact-form");
+    const btn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const topic = document.getElementById("topic").value;
+      const message = document.getElementById("message").value.trim();
+
+      if (name.length < 2 || message.length < 10) {
+        showToast("Please enter your full name and a detailed message.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        await addDoc(collection(db, "contactMessages"), {
+          name,
+          email,
+          topic,
+          message,
+          status: "unread",
+          createdAt: serverTimestamp()
+        });
+        showToast("Message sent successfully! We will contact you soon.", "success");
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to send message. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+      }
+    });
+  </script>
+</body>
+</html>

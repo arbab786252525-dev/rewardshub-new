@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Activation — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; position: relative; }
+    .payment-wrapper { width: 100%; max-width: 480px; }
+    
+    .brand-header { text-align: center; margin-bottom: 1.5rem; }
+    .logo { font-size: 1.75rem; font-weight: 800; color: var(--accent); }
+    .subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem; }
+
+    .payment-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); text-align: center; }
+    
+    .security-badge { display: flex; align-items: center; gap: 0.75rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.75rem 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; font-size: 0.825rem; color: var(--success); text-align: left; }
+    .security-badge svg { width: 18px; height: 18px; flex-shrink: 0; stroke: var(--success); }
+
+    .info-text { color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-bottom: 2rem; }
+
+    .btn-submit { width: 100%; padding: 0.95rem; background: var(--primary); color: #fff; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .btn-submit:hover { background: var(--primary-hover); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-banner { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--warning); padding: 0.85rem; border-radius: 0.5rem; text-align: center; font-size: 0.85rem; font-weight: 500; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.5rem; font-size: 0.875rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .spinner-sm { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Theme Toggle Top Right */
+    .theme-toggle-container { position: absolute; top: 1.5rem; right: 1.5rem; }
+    .theme-toggle { background: var(--bg-card); border: 2px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+
+  <div class="theme-toggle-container">
+    <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+  </div>
+
+  <div class="payment-wrapper">
+    <div class="brand-header">
+      <div class="logo">Rewards Hub</div>
+      <div class="subtitle">Automated Secure Account Activation</div>
+    </div>
+
+    <div class="payment-card">
+      <div class="security-badge">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+        <span>Rs. 100 refundable security activation fee processed securely via PaySMM.</span>
+      </div>
+
+      <div id="status-banner" style="display: none;" class="status-banner">
+        <span class="spinner-sm" style="border-color: var(--warning); border-top-color: transparent;"></span>
+        <span>Checking account status...</span>
+      </div>
+
+      <p class="info-text">
+        Apne account ko activate karne ke liye neechay diye gaye button par click karein. Aapko PaySMM ke secure checkout gateway par redirect kar diya jayega.
+      </p>
+
+      <button type="button" id="pay-btn" class="pay-btn btn-submit" onclick="startPaySMMCheckout()">
+        Pay Rs. 100 & Activate Now
+      </button>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    let currentUser = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+
+      // Realtime listener to check if payment is verified and account is active
+      onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+        if (docSnap.exists()) {
+          const profile = docSnap.data();
+          if (profile.isActivated === true) {
+            showToast("Account activated successfully! Redirecting...", "success");
+            setTimeout(() => window.location.href = "dashboard.html", 1000);
+          }
+        }
+      });
+    });
+
+    window.startPaySMMCheckout = async function() {
+      if (!currentUser) {
+        showToast("Please login first.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("pay-btn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> Connecting to PaySMM...`;
+
+      try {
+        // Calling the Vercel serverless deposit endpoint /api/deposit
+        const response = await fetch(`/api/deposit?user_id=${currentUser.uid}&amount=100`, {
+          method: "GET"
+        });
+
+        const data = await response.json();
+
+        // PaySMM response handling (usually returns redirect URL or payment url)
+        const paymentUrl = data.payment_url || data.url || data.checkout_url;
+
+        if (paymentUrl) {
+          showToast("Redirecting to secure checkout...", "success");
+          window.location.href = paymentUrl;
+        } else {
+          showToast("Error: " + (data.error || "Could not start payment"), "error");
+          btn.disabled = false;
+          btn.textContent = "Pay Rs. 100 & Activate Now";
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Network error. Please try again.", "error");
+        btn.disabled = false;
+        btn.textContent = "Pay Rs. 100 & Activate Now";
+      }
+    };
+  </script>
+</body>
+</html>

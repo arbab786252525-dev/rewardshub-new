@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --error: #ef4444;
+      --success: #10b981;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --error: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .auth-card { width: 100%; max-width: 430px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15); }
+    .logo { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 0.4rem; }
+    .subtitle { text-align: center; color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.75rem; }
+    .form-group { margin-bottom: 1.15rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.45rem; color: var(--text-muted); }
+    input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 0.75rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-main); font-size: 0.925rem; outline: none; }
+    input:focus { border-color: var(--accent); }
+    
+    .password-wrapper { position: relative; }
+    .toggle-password { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    .toggle-password:hover { color: var(--accent); }
+
+    .terms-group { display: flex; align-items: flex-start; gap: 0.65rem; margin: 1.25rem 0; font-size: 0.825rem; color: var(--text-muted); line-height: 1.5; }
+    .terms-group input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .terms-group a { color: var(--accent); text-decoration: underline; }
+
+    .btn-primary { width: 100%; padding: 0.8rem; background: var(--primary); color: #fff; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; margin-top: 0.25rem; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .footer-text { text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted); }
+    .footer-text a { color: var(--accent); font-weight: 500; text-decoration: none; }
+    
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.75rem 1.25rem; border-radius: 0.5rem; font-size: 0.875rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; transform: translateY(1rem); transition: all 0.3s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-error { border-color: var(--error); color: #fca5a5; }
+    .toast-success { border-color: var(--success); color: #6ee7b7; }
+    .spinner-sm { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 0.5rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Theme Toggle Top Right */
+    .theme-toggle-container { position: absolute; top: 1.5rem; right: 1.5rem; }
+    .theme-toggle { background: var(--bg-card); border: 2px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+
+  <div class="theme-toggle-container">
+    <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+  </div>
+
+  <div class="auth-card">
+    <div class="logo">Rewards Hub</div>
+    <div class="subtitle">Join free and start earning rewards in PKR</div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="fullName" required placeholder="Enter your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" required placeholder="name@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" required placeholder="Create a password" minlength="6">
+          <button type="button" class="toggle-password" id="toggle-pwd">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+          <button type="button" class="toggle-password" id="toggle-cpwd">Show</button>
+        </div>
+      </div>
+
+      <div class="terms-group">
+        <input type="checkbox" id="agreeTerms" required>
+        <label for="agreeTerms" style="margin: 0; font-weight: 400; cursor: pointer;">
+          I agree to the <a href="terms.html" target="_blank">Terms & Conditions</a>, <a href="privacy.html" target="_blank">Privacy Policy</a>, and <a href="refund-policy.html" target="_blank">Refund Policy</a>.
+        </label>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Create Account</button>
+    </form>
+
+    <div class="footer-text">
+      Already have an account? <a href="login.html">Login here</a>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoIGEBhBA3Kjdak2uMqBAkOzMztSVX68o",
+      authDomain: "rewards-hub-f185a.firebaseapp.com",
+      projectId: "rewards-hub-f185a",
+      storageBucket: "rewards-hub-f185a.appspot.com",
+      messagingSenderId: "1093976057545",
+      appId: "1:1093976057545:web:cac998255e093c63e3cf18"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    document.getElementById("toggle-pwd").addEventListener("click", () => {
+      const p = document.getElementById("password");
+      p.type = p.type === "password" ? "text" : "password";
+      document.getElementById("toggle-pwd").textContent = p.type === "password" ? "Show" : "Hide";
+    });
+
+    document.getElementById("toggle-cpwd").addEventListener("click", () => {
+      const p = document.getElementById("confirmPassword");
+      p.type = p.type === "password" ? "text" : "password";
+      document.getElementById("toggle-cpwd").textContent = p.type === "password" ? "Show" : "Hide";
+    });
+
+    const form = document.getElementById("register-form");
+    const btn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const agreeTerms = document.getElementById("agreeTerms").checked;
+
+      if (!agreeTerms) {
+        showToast("Please agree to the Terms & Policies to continue.", "error");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showToast("Passwords do not match.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-sm"></span> Creating Account...`;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+        const refCode = "RH" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const urlParams = new URLSearchParams(window.location.search);
+        const referredBy = urlParams.get("ref") || "";
+
+        // Firestore user profile setup aligned with Vercel backend fields (`isActivated`, `balance`, `coins`)
+        await setDoc(doc(db, "users", uid), {
+          uid,
+          fullName,
+          email,
+          balance: 0,
+          coins: 0,
+          totalEarned: 0,
+          isActivated: false,
+          referralCode: refCode,
+          referredBy,
+          agreedToTerms: true,
+          createdAt: serverTimestamp()
+        });
+
+        showToast("Account created successfully! Redirecting...", "success");
+        setTimeout(() => {
+          window.location.href = `payment.html?user_id=${uid}`;
+        }, 1000);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message.replace("Firebase: ", ""), "error");
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>

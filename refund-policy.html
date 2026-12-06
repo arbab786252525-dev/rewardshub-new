@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refund & Cancellation Policy — Rewards Hub</title>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    html.dark {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --primary: #2563eb;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.75; }
+    a { text-decoration: none; color: inherit; }
+
+    header { position: sticky; top: 0; background: var(--bg-card); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+    .nav-container { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { color: var(--accent); font-size: 0.9rem; font-weight: 500; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Theme Toggle Button */
+    .theme-toggle { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .theme-toggle:hover { border-color: var(--primary); }
+
+    .container { max-width: 850px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .legal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2.25rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    h1 { font-size: 1.85rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .updated { font-size: 0.85rem; color: var(--accent); margin-bottom: 2rem; }
+    h2 { font-size: 1.15rem; color: var(--text-main); margin: 1.5rem 0 0.5rem; }
+    p, li { color: var(--text-muted); font-size: 0.94rem; }
+    ul { margin-left: 1.25rem; margin-top: 0.4rem; }
+    footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--bg-card); margin-top: 2rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Rewards Hub</a>
+      <div class="nav-right">
+        <a href="index.html" class="back-link">&larr; Back to Home</a>
+        <button id="themeToggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="legal-card">
+      <h1>Refund & Cancellation Policy</h1>
+      <div class="updated">Last Updated: December 2026</div>
+
+      <h2>1. Account Activation Fee & Refund Eligibility</h2>
+      <p>Rewards Hub requires a one-time refundable security activation fee (Rs. 100) processed securely via PaySMM to prevent automated bot registrations and ensure genuine participation across partner offerwalls.</p>
+      <ul>
+        <li>The activation fee is fully refundable once you complete your first 10 verified tasks or reach the minimum lifetime earnings threshold of Rs. 250.</li>
+        <li>Refund requests for unverified or suspended accounts due to Terms of Service violations (e.g., multi-accounting, VPN/bot usage) will not be processed.</li>
+      </ul>
+
+      <h2>2. Task Earnings & Withdrawal Payouts</h2>
+      <p>Once task rewards or referral commissions are successfully credited to your available balance, they are eligible for withdrawal via JazzCash, Easypaisa, or NayaPay.</p>
+      <ul>
+        <li>Withdrawal requests are processed within standard operational hours. Once approved and marked as paid by our finance team, transactions are final and non-reversible.</li>
+        <li>Ensure your mobile wallet account number and title are accurate. Rewards Hub is not liable for funds sent to incorrect accounts provided by the user.</li>
+      </ul>
+
+      <h2>3. Advertising Campaigns</h2>
+      <p>If you post a promotion campaign using your wallet balance, funds are locked until the campaign target is met or cancelled. Unspent balances from cancelled campaigns are automatically returned to your available wallet balance.</p>
+
+      <h2>4. Contact Us</h2>
+      <p>If you have any questions regarding our refund policy or face payment discrepancies, please reach out to our support team at <strong>info@indotask.site</strong> or open a support ticket from your dashboard.</p>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Rewards Hub Pakistan. All rights reserved.</footer>
+
+  <script>
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'light') {
+      htmlEl.classList.remove('dark');
+      themeBtn.textContent = '☀️';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeBtn.textContent = '☀️';
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>
