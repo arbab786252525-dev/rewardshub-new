@@ -1,13 +1,17 @@
 import crypto from 'crypto';
 
 export default async function handler(req, res) {
-  // Support both GET and POST requests from frontend
-  const amount = req.method === 'POST' ? req.body?.amount : req.query?.amount;
-  const user_id = req.method === 'POST' ? req.body?.user_id : req.query?.user_id;
+  // Support both GET query parameters and POST body payload
+  const params = req.method === 'POST' ? (req.body || {}) : (req.query || {});
+  const { amount, user_id, payer_email } = params;
+
+  if (!user_id) {
+    return res.status(400).json({ status: 'error', error: "Missing user_id" });
+  }
 
   const parsedAmount = parseInt(amount || 100, 10);
   if (isNaN(parsedAmount) || parsedAmount <= 0) {
-    return res.status(400).json({ status: 'error', message: 'Invalid amount. Whole numbers only.' });
+    return res.status(400).json({ status: 'error', error: 'Invalid amount. Whole numbers only.' });
   }
 
   try {
@@ -16,22 +20,20 @@ export default async function handler(req, res) {
     const order_id = "RH_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
     const timestamp = Math.floor(Date.now() / 1000);
     
-    // Fallback email agar user_id se fetch na ho paye
-    const payer_email = req.query?.payer_email || req.body?.payer_email || "user@indotask.site";
-
+    const email = payer_email || "user@indotask.site";
     const domain = "https://indotask.site";
     const return_url = `${domain}/dashboard.html`;
     const callback_url = `${domain}/api/deposit-callback`;
 
-    // PaySMM official signature string format: merchant_id|amount|order_id|payer_email|timestamp
-    const signatureString = `${merchant_id}|${parsedAmount}|${order_id}|${payer_email}|${timestamp}`;
+    // Official PaySMM signature string format: merchant_id|amount|order_id|payer_email|timestamp
+    const signatureString = `${merchant_id}|${parsedAmount}|${order_id}|${email}|${timestamp}`;
     const signature = crypto.createHmac('sha256', secure_key).update(signatureString).digest('hex');
 
     const payload = {
       merchant_id,
       amount: parsedAmount,
       order_id,
-      payer_email,
+      payer_email: email,
       return_url,
       callback_url,
       timestamp,
@@ -61,5 +63,5 @@ export default async function handler(req, res) {
     console.error("Deposit Error:", err);
     return res.status(500).json({ status: 'error', error: err.message });
   }
-}
+      }
   
