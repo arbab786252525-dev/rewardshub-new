@@ -188,21 +188,18 @@
       btn.innerHTML = `<span class="spinner-sm"></span> Connecting to PaySMM...`;
 
       try {
-        // Calling the Vercel serverless deposit endpoint /api/deposit
-        const response = await fetch(`/api/deposit?user_id=${currentUser.uid}&amount=100`, {
+        const response = await fetch(`/api/deposit?user_id=${currentUser.uid}&payer_email=${encodeURIComponent(currentUser.email)}&amount=100`, {
           method: "GET"
         });
 
         const data = await response.json();
-
-        // PaySMM response handling (usually returns redirect URL or payment url)
         const paymentUrl = data.payment_url || data.url || data.checkout_url;
 
         if (paymentUrl) {
           showToast("Redirecting to secure checkout...", "success");
           window.location.href = paymentUrl;
         } else {
-          showToast("Error: " + (data.error || "Could not start payment"), "error");
+          showToast("Error: " + (data.error || data.message || "Could not start payment"), "error");
           btn.disabled = false;
           btn.textContent = "Pay Rs. 100 & Activate Now";
         }
@@ -215,4 +212,5 @@
     };
   </script>
 </body>
-</html>
+      </html>
+  
