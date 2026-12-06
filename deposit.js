@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 
 export default async function handler(req, res) {
-  // Support both GET query parameters and POST body payload
   const params = req.method === 'POST' ? (req.body || {}) : (req.query || {});
   const { amount, user_id, payer_email } = params;
 
@@ -25,7 +24,6 @@ export default async function handler(req, res) {
     const return_url = `${domain}/dashboard.html`;
     const callback_url = `${domain}/api/deposit-callback`;
 
-    // Official PaySMM signature string format: merchant_id|amount|order_id|payer_email|timestamp
     const signatureString = `${merchant_id}|${parsedAmount}|${order_id}|${email}|${timestamp}`;
     const signature = crypto.createHmac('sha256', secure_key).update(signatureString).digest('hex');
 
@@ -40,13 +38,26 @@ export default async function handler(req, res) {
       signature
     };
 
+    console.log("Sending payload to PaySMM:", payload);
+
     const response = await fetch("https://app.paysmm.io/api/transaction", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
       body: JSON.stringify(payload)
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    console.log("PaySMM Raw Response:", responseText);
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      return res.status(500).json({ status: 'error', error: "Invalid JSON from PaySMM", raw: responseText });
+    }
 
     if (data.status === "success") {
       return res.status(200).json({
@@ -60,8 +71,8 @@ export default async function handler(req, res) {
     }
 
   } catch (err) {
-    console.error("Deposit Error:", err);
-    return res.status(500).json({ status: 'error', error: err.message });
+    console.error("Fetch Failed Detail:", err);
+    return res.status(500).json({ status: 'error', error: "Fetch failed: " + err.message });
   }
-      }
+}
   
